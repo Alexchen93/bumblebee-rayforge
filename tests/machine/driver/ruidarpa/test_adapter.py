@@ -26,6 +26,7 @@ No real network or Ruida hardware is used; the backends are
 import asyncio
 import contextlib
 import logging
+import threading
 from collections.abc import Callable
 from dataclasses import replace
 from itertools import chain, repeat
@@ -57,8 +58,6 @@ from rayforge.machine.driver.ruidarpa.rpa_adapter import (
     CONNECTION_AUTO,
     CONNECTION_NETWORK,
     CONNECTION_USB,
-    DEFAULT_MAX_CUT_SPEED_MMPM,
-    DEFAULT_MAX_TRAVEL_SPEED_MMPM,
     DEFAULT_RPC_TIMEOUT_S,
     PROTOCOL_TCP,
     PROTOCOL_UDP,
@@ -3421,35 +3420,45 @@ class TestUpdateSettings:
         assert adapter._config == config_before
 
 
-class TestSeedMachineSpeedDefaults:
-    """The adapter seeds Ruida speed defaults only while unconfigured."""
+class TestSetupMachineSpeedLimits:
+    """Driver setup must not modify machine limits or notify UI observers."""
 
     @pytest.mark.parametrize(
         "tui", [DIRECT_MODE, RPC_MODE], ids=["direct", "rpc"]
     )
-    def test_seeds_defaults_at_framework_defaults(self, isolated_context, tui):
-        """A machine at framework defaults gets the Ruida speed limits."""
+    @pytest.mark.parametrize(
+        "speeds", [(1000, 3000), (20000, 50000)], ids=["default", "custom"]
+    )
+    def test_setup_preserves_speeds_and_emits_no_changed(
+        self, isolated_context, tui, speeds
+    ):
         from rayforge.machine.models.machine import Machine
 
         m = Machine(isolated_context)
+        m.set_max_cut_speed(speeds[0])
+        m.set_max_travel_speed(speeds[1])
+        notifications = []
+
+        def on_changed(sender, **kwargs):
+            notifications.append(threading.current_thread().name)
+
+        m.changed.connect(on_changed, weak=False)
         a = RuidaRPAAdapter(isolated_context, m)
-        a._setup_implementation(tui=tui)
+        errors = []
 
-        assert m.max_cut_speed == DEFAULT_MAX_CUT_SPEED_MMPM
-        assert m.max_travel_speed == DEFAULT_MAX_TRAVEL_SPEED_MMPM
+        def setup():
+            try:
+                a._setup_implementation(tui=tui)
+            except Exception as exc:
+                errors.append(exc)
 
-    def test_does_not_overwrite_user_values(self, isolated_context):
-        """User-configured speeds must never be clobbered by seeding."""
-        from rayforge.machine.models.machine import Machine
-
-        m = Machine(isolated_context)
-        m.set_max_cut_speed(20000)
-        m.set_max_travel_speed(50000)
-        a = RuidaRPAAdapter(isolated_context, m)
-        a._setup_implementation(tui=False)
-
-        assert m.max_cut_speed == 20000
-        assert m.max_travel_speed == 50000
+        worker = threading.Thread(target=setup, name="driver-setup-worker")
+        worker.start()
+        worker.join(timeout=5)
+        assert not worker.is_alive()
+        assert not errors
+        assert (m.max_cut_speed, m.max_travel_speed) == speeds
+        assert notifications == []
 
 
 class TestPowerFloorSetup:

@@ -1,0 +1,10 @@
+--- a/usr/lib/python3/dist-packages/rayforge/machine/driver/ruidarpa/rpa_adapter.py
++++ b/usr/lib/python3/dist-packages/rayforge/machine/driver/ruidarpa/rpa_adapter.py
+@@ -559,7 +559,6 @@
+ 
+         self._listeners_registered = False
+         self._unreachable_warned = False
+-        self._seed_machine_speed_defaults()
+ 
+         if self._tui_mode:
+             # The RpcRdDriver self-connects in its constructor (opening

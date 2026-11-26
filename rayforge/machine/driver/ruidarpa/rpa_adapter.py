@@ -559,7 +559,6 @@ class RuidaRPAAdapter(Driver):
 
         self._listeners_registered = False
         self._unreachable_warned = False
-        self._seed_machine_speed_defaults()
 
         if self._tui_mode:
             # The RpcRdDriver self-connects in its constructor (opening
