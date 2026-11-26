@@ -1,0 +1,2 @@
+ruida-pa==0.24.0
+pyserial==3.5
