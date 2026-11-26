@@ -6,11 +6,11 @@
 
 ## Ubuntu 24.04 安裝
 
-從本儲存庫 Releases 下載 `rayforge_1.14.0-1~ppa1~noble1+packscope1_amd64.deb`。此套件基於 [Rayforge 官方 1.14.0 Ubuntu 24.04 套件](https://github.com/barebaric/rayforge/releases/tag/1.14.0)重新封裝，**並非未修改的官方套件**。差異是將 Rayforge 啟動器改用 Python `-s`，避免使用者目錄的 NumPy 與系統 OpenCV 衝突；另調整 Debian 版本與校驗碼。它不會預設個別機器設定。
+從本儲存庫 Releases 下載 `rayforge-1.14.0-packscope1-ubuntu24.04-amd64.deb`。此套件基於 [Rayforge 官方 1.14.0 Ubuntu 24.04 套件](https://github.com/barebaric/rayforge/releases/tag/1.14.0)重新封裝，**並非未修改的官方套件**。差異是將 Rayforge 啟動器改用 Python `-s`，避免使用者目錄的 NumPy 與系統 OpenCV 衝突；另調整 Debian 版本與校驗碼。它不會預設個別機器設定。
 
 ```sh
-sha256sum 'rayforge_1.14.0-1~ppa1~noble1+packscope1_amd64.deb'
-sudo apt install './rayforge_1.14.0-1~ppa1~noble1+packscope1_amd64.deb'
+sha256sum 'rayforge-1.14.0-packscope1-ubuntu24.04-amd64.deb'
+sudo apt install './rayforge-1.14.0-packscope1-ubuntu24.04-amd64.deb'
 ```
 
 修正版 SHA-256：`1acdfe2295b557a13c603602c7ab7c9de64487d207a03ed4db01fbb01aaf288f`。安裝後可從應用程式選單或 PackScope 開啟 Rayforge。
