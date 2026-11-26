@@ -1,3 +1,5 @@
+> **大黃蜂雷切機／Ubuntu 安裝與發行說明：** [README-BUMBLEBEE.md](README-BUMBLEBEE.md)
+
 [![GitHub Release](https://img.shields.io/github/release/barebaric/rayforge.svg?style=flat)](https://github.com/barebaric/rayforge/releases/)
 [![PyPI version](https://img.shields.io/pypi/v/rayforge)](https://pypi.org/project/rayforge/)
 [![Snap Release](https://snapcraft.io/rayforge/badge.svg)](https://snapcraft.io/rayforge)
